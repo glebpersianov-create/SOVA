@@ -1,0 +1,40 @@
+name: iOS
+on:
+  workflow_dispatch:
+  push:
+jobs:
+  build:
+    runs-on: macos-latest
+    defaults:
+      run:
+        working-directory: sova_ios/sova
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download Godot
+        run: |
+          base=https://github.com/godotengine/godot-builds/releases/download/4.8-stable
+          curl -fL -o "$RUNNER_TEMP/godot.zip" $base/Godot_v4.8-stable_macos.arm64.zip
+          curl -fL -o "$RUNNER_TEMP/templates.tpz" $base/Godot_v4.8-stable_export_templates.tpz
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP/godot"
+          unzip -q "$RUNNER_TEMP/templates.tpz" -d "$RUNNER_TEMP/tpl"
+          dir="$HOME/Library/Application Support/Godot/export_templates/4.8.stable"
+          mkdir -p "$dir"
+          mv "$RUNNER_TEMP"/tpl/templates/* "$dir"/
+      - name: Export Xcode project
+        run: |
+          godot="$RUNNER_TEMP/godot/Godot.app/Contents/MacOS/Godot"
+          mkdir -p build
+          touch build/.gdignore
+          "$godot" --headless --path . --import
+          "$godot" --headless --path . --export-release iOS build/sova.ipa
+      - name: Build IPA
+        run: |
+          xcodebuild -project build/sova.xcodeproj -scheme sova -configuration Release \
+            -sdk iphoneos -derivedDataPath dd CODE_SIGNING_ALLOWED=NO build
+          mkdir Payload
+          cp -R dd/Build/Products/Release-iphoneos/*.app Payload/
+          zip -qr sova.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sova-ipa
+          path: sova_ios/sova/sova.ipa
