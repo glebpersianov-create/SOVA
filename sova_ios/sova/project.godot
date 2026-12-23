@@ -1,0 +1,22 @@
+config_version=5
+
+[application]
+config/name="Совиные шифры"
+run/main_scene="res://main.tscn"
+run/max_fps=60
+config/quit_on_go_back=false
+config/icon="res://icon.png"
+
+[display]
+window/size/viewport_width=1080
+window/size/viewport_height=2340
+window/size/window_width_override=486
+window/size/window_height_override=1053
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/handheld/orientation=1
+
+[rendering]
+renderer/rendering_method="mobile"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/vram_compression/import_etc2_astc=true
